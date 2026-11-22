@@ -648,5 +648,51 @@
     "ai_scenes": 37,
     "ai_status": "ok",
     "date": "2026-11-18"
+  },
+  {
+    "topic": "La historia del universo: desde el Big Bang hasta esta noche",
+    "title": "Historia del Universo: del Big Bang a Hoy | Documental para Dormir",
+    "chapters": [
+      "¿Dónde ocurrió el Big Bang?",
+      "Las palomas y la antena que no callaba",
+      "El muro de la primera fracción de segundo",
+      "Un estirón y semillas hechas de azar",
+      "La sopa más caliente que ha existido",
+      "La pequeña victoria de la materia",
+      "Una receta de hidrógeno, helio y un litio que falta",
+      "Una luz casi sin manchas",
+      "El andamio invisible",
+      "Estrellas gigantes que nadie ha visto",
+      "Earendel: una estrella a casi trece mil millones de años",
+      "Un código de barras en la luz de un quásar",
+      "El mediodía cósmico",
+      "Galaxias que dejan de crear estrellas",
+      "La nube que se convirtió en nosotros",
+      "Un billar caótico en el Sistema Solar joven",
+      "Los granos de Jack Hills",
+      "Rocas vivas en la costa australiana",
+      "El aire que se volvió veneno y luego vida",
+      "Un planeta blanco de polo a polo",
+      "El primer ojo",
+      "Los pequeños que heredaron el mundo",
+      "El calendario cósmico",
+      "Una especie que miró hacia arriba",
+      "Los instrumentos que leyeron esta historia",
+      "La luz que ves esta noche es pasado",
+      "Todavía es temprano",
+      "Un átomo de hidrógeno, trece mil ochocientos millones de años"
+    ],
+    "video_id": "JF-OKu7l8EI",
+    "voice_test": null,
+    "shorts": [
+      "xfzXblt6ZXc",
+      "gXDgoA3U9A4",
+      "WZIBWsuKnpg"
+    ],
+    "minutes": 204.1,
+    "qa_ok": true,
+    "ai_scenes": 129,
+    "ai_status": "ok",
+    "date": "2026-11-22"
   }
 ]
