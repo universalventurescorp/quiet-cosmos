@@ -45,7 +45,7 @@ thumbnail:
     episode's main object rising in the sky above when it is not a planet (e.g. "the curved night horizon of Earth
     seen from orbit, with the Andromeda galaxy rising huge above it"). No text, no people, no spacecraft.
   # 14-nov-2026 (Luis): miniatura 2 "de cine" (horizonte + amanecer + espacio profundo, título fino centrado)
-  cinema: true
+  cinema: false            # 25-nov (Luis): la de cine confundía (Vía Láctea 14:54); las 3 = DUERME + astro claro
   cinema_layout: >-
     cinematic wide shot, the curved horizon crossing the upper third of the frame, the planet filling the lower two
     thirds with its night side darker toward the bottom, thin glowing atmosphere along the limb, a small bright sunrise

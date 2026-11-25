@@ -14,6 +14,9 @@ on:
         type: choice
         options: [auto, muestra, 3h, 8h]
         default: auto
+      title:
+        description: "Título exacto (opcional)"
+        required: false
       topic:
         description: "Tema opcional (vacío = siguiente de la lista del formato)"
         required: false
@@ -22,10 +25,10 @@ on:
         type: boolean
         default: true
       sonido:
-        description: "dormir = SEMANA DE PRUEBA desde el 18-nov (gancho lleno 30 min y luego suave); normal = el de siempre"
+        description: "normal = el del maratón (el que se usa); dormir / tematico = pruebas guardadas"
         type: choice
-        options: [dormir, normal, tematico]
-        default: dormir
+        options: [normal, dormir, tematico]
+        default: normal
 
 permissions:
   contents: write
@@ -38,9 +41,9 @@ concurrency:
 
 env:
   CHANNEL: estrato-nocturno
-  # 17-nov-2026 (Luis): una semana con el sonido "dormir" en TODAS las producciones (también las automáticas).
-  # Volver al de siempre: elegir "normal" o cambiar aquí 'dormir' por ''. El sonido normal sigue intacto.
-  SOUND_PRESET: ${{ inputs.sonido == 'normal' && '' || (inputs.sonido || 'dormir') }}
+  # 25-nov-2026 (Luis): fin de la semana "dormir": se vuelve al sonido normal (el del maratón). Los presets quedan
+  # guardados y solo se usan si se eligen a mano.
+  SOUND_PRESET: ${{ (inputs.sonido == 'dormir' || inputs.sonido == 'tematico') && inputs.sonido || '' }}
 
 jobs:
   guion:
@@ -97,6 +100,7 @@ jobs:
           LONG: ${{ steps.pick.outputs.formato }}
           STAGE: script
           TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
@@ -135,6 +139,7 @@ jobs:
           LONG: ${{ needs.guion.outputs.formato }}
           STAGE: prepare
           TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -178,6 +183,7 @@ jobs:
           PART: ${{ matrix.part }}
           PARTS: ${{ strategy.job-total }}
           TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
         run: python -m pipeline.run
       - uses: actions/upload-artifact@v4
         with: { name: "parte-${{ matrix.part }}", path: "outputs/*/parts/part_*.mp4", retention-days: 3, compression-level: 0 }
@@ -211,6 +217,7 @@ jobs:
           LONG: ${{ needs.guion.outputs.formato }}
           STAGE: finish
           TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
           UPLOAD: ${{ inputs.upload }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

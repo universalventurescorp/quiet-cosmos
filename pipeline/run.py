@@ -575,7 +575,7 @@ def main():
         print(f"   MINIATURA FALLÓ: {exc}")
         write_json(DATA / "diagnostics" / "thumbnail_error.json",
                    {"date": dt.date.today().isoformat(), "topic": topic, "error": thumb_error})
-    title = longform.title(script["title"], cfg)
+    title = os.environ.get("TITLE", "").strip() or longform.title(script["title"], cfg)
     title = f"MUESTRA · {title}"[:100] if sample else title
     meta = {"title": title, "tags": script.get("tags", []),
             "description": build_description(script, timing, lang, used_ai, used_nasa(media, shots), cfg),
