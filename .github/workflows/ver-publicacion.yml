@@ -29,5 +29,5 @@ jobs:
           for v in yt.videos().list(part="snippet,status,statistics", id=",".join(ids)).execute()["items"]:
               s, st = v["snippet"], v["status"]
               pub = dt.datetime.fromisoformat(s["publishedAt"].replace("Z", "+00:00")).astimezone(lima)
-              print("RES", v["id"], st["privacyStatus"], pub.strftime("%a %d-%b %H:%M"), v["statistics"].get("viewCount"), s["title"][:70], sep=" | ")
+              print("RES", v["id"], st["privacyStatus"], st.get("publishAt",""), pub.strftime("%a %d-%b %H:%M"), v["statistics"].get("viewCount"), s["title"][:70], sep=" | ")
           PY
