@@ -37,7 +37,9 @@ jobs:
               print("RES miniatura puesta")
           v = yt.videos().list(part="status", id=vid).execute()["items"][0]
           st = v["status"]; st["privacyStatus"] = "private"; st["publishAt"] = os.environ["WHEN"]
-          yt.videos().update(part="status", body={"id": vid, "status": st}).execute()
+          print("RES antes:", v["status"])
+          r = yt.videos().update(part="status", body={"id": vid, "status": st}).execute()
+          print("RES respuesta:", r.get("status"))
           if os.environ["LISTA"]:
               pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()["items"]
               p = [x for x in pls if x["snippet"]["title"].strip().lower() == os.environ["LISTA"].strip().lower()]
