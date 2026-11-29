@@ -1,0 +1,55 @@
+name: programar-video
+# Pone miniatura, programa la publicación (publishAt) y añade a una lista. Muestra el estado final.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id: { required: true }
+      imagen: { description: "ruta jpg en el repo (vacío = no cambiar)", required: false, default: "" }
+      publicar: { description: "fecha ISO UTC, ej 2026-11-29T04:43:00Z", required: true }
+      lista: { description: "nombre de la lista (vacío = ninguna)", required: false, default: "" }
+jobs:
+  programar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-api-python-client google-auth
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_NOCTURNO: ${{ secrets.YT_REFRESH_TOKEN_NOCTURNO }}
+          VID: ${{ inputs.video_id }}
+          IMG: ${{ inputs.imagen }}
+          WHEN: ${{ inputs.publicar }}
+          LISTA: ${{ inputs.lista }}
+        run: |
+          python - <<'PY'
+          import os
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+          c = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN_NOCTURNO"], token_uri="https://oauth2.googleapis.com/token",
+                          client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+                          scopes=["https://www.googleapis.com/auth/youtube.force-ssl"])
+          yt = build("youtube", "v3", credentials=c, cache_discovery=False)
+          vid = os.environ["VID"]
+          if os.environ["IMG"]:
+              yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(os.environ["IMG"], mimetype="image/jpeg")).execute()
+              print("RES miniatura puesta")
+          v = yt.videos().list(part="status", id=vid).execute()["items"][0]
+          st = v["status"]; st["privacyStatus"] = "private"; st["publishAt"] = os.environ["WHEN"]
+          yt.videos().update(part="status", body={"id": vid, "status": st}).execute()
+          if os.environ["LISTA"]:
+              pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()["items"]
+              p = [x for x in pls if x["snippet"]["title"].strip().lower() == os.environ["LISTA"].strip().lower()]
+              if p:
+                  ya = [i["contentDetails"]["videoId"] for i in yt.playlistItems().list(part="contentDetails", playlistId=p[0]["id"], maxResults=50).execute()["items"]]
+                  if vid not in ya:
+                      yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": p[0]["id"], "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+                  print("RES lista OK:", p[0]["snippet"]["title"])
+              else:
+                  print("RES lista no encontrada; listas:", [x["snippet"]["title"] for x in pls])
+          v = yt.videos().list(part="status,snippet", id=vid).execute()["items"][0]
+          print("RES estado:", v["status"]["privacyStatus"], "publishAt:", v["status"].get("publishAt"), "|", v["snippet"]["title"])
+          caps = yt.captions().list(part="snippet", videoId=vid).execute()["items"]
+          print("RES subtitulos:", [(x["snippet"]["language"], x["snippet"]["trackKind"]) for x in caps])
+          PY
