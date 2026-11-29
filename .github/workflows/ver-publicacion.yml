@@ -1,7 +1,9 @@
 name: ver-publicacion
 # Solo lectura: muestra fecha/hora de publicación (hora Lima) de los últimos videos del canal.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      ids: { description: "ids extra separados por coma", required: false, default: "" }
 jobs:
   ver:
     runs-on: ubuntu-24.04
@@ -22,6 +24,7 @@ jobs:
           yt = build("youtube", "v3", credentials=c, cache_discovery=False)
           up = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
           ids = [i["contentDetails"]["videoId"] for i in yt.playlistItems().list(part="contentDetails", playlistId=up, maxResults=50).execute()["items"]]
+          ids += [x for x in "${{ inputs.ids }}".split(",") if x]
           lima = dt.timezone(dt.timedelta(hours=-5))
           for v in yt.videos().list(part="snippet,status,statistics", id=",".join(ids)).execute()["items"]:
               s, st = v["snippet"], v["status"]
